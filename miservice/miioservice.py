@@ -152,7 +152,7 @@ class MiIOService:
         result = (result or {}).get('list') or []
         if name == 'full':
             return result
-        return [{'name': i['name'], 'model': i['model'], 'did': i['did'], 'token': i['token']} for i in result if not name or name in i['name']]
+        return [{'name': i['name'], 'model': i['model'], 'did': i['did'], 'token': i['token']} for i in result if not name or name in i['name'] or name in i['did']]
 
     async def home_list(self, name: Optional[str] = None):
         """Fetch home/room hierarchy with device assignments.
