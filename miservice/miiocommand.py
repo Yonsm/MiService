@@ -101,7 +101,17 @@ async def miio_command(service: MiIOService, did: Optional[str], text: str, pref
         devices = await service.device_list(did)
         if not devices:
             return "Device not found: " + did
-        did = devices[0]['did']
+        # Non-numeric selectors can be complete DIDs or device names.
+        exact_ids = [device for device in devices if device['did'] == did]
+        exact_names = [device for device in devices if device['name'] == did]
+        matches = exact_ids or exact_names or devices
+        device_ids = {device['did'] for device in matches}
+        if len(device_ids) > 1:
+            raise ValueError(
+                f'Multiple devices match: {did}. '
+                'Use a complete DID or a unique device name.'
+            )
+        did = device_ids.pop()
 
     props = []
     setp = True
